@@ -1,3 +1,4 @@
+import emailjs from '@emailjs/browser'
 'use client'
 import { Mail, Phone, Linkedin, Send, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react'
 import { useInView } from 'react-intersection-observer'
@@ -37,38 +38,53 @@ export default function Contact() {
     if (!validate()) return
     setStatus('sending')
 
-    // Send to Formspree
-    try {
-      const res = await fetch('https://formspree.io/f/YOUR_FORMSPREE_ID', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          _subject: `New Lead Inquiry from ${form.name} — ${form.businessType}`,
-          _replyto: 'gargmanav928@gmail.com',
-        })
-      })
+try {
+  await emailjs.send(
+    'YOUR_SERVICE_ID',
+    'YOUR_TEMPLATE_ID',
+    {
+      full_name: form.name,
+      phone: form.phone,
+      business_type: form.businessType,
+      city: form.city,
+      budget: form.budget,
+      message: form.message,
+      time: new Date().toLocaleString(),
+    },
+    'YOUR_PUBLIC_KEY'
+  )
 
-      if (res.ok) {
-        // Also send WhatsApp notification
-        const waMsg = encodeURIComponent(
-          `🔥 New Lead Inquiry!\n\nName: ${form.name}\nPhone: ${form.phone}\nBusiness: ${form.businessType}\nCity: ${form.city}\nBudget: ${form.budget}\n\nMessage: ${form.message || 'No message'}`
-        )
-        // Open WhatsApp in background (user-triggered)
-        window.open(`https://wa.me/919999692435?text=${waMsg}`, '_blank')
-        setStatus('success')
-        setForm({ name: '', phone: '', businessType: '', city: '', budget: '', message: '' })
-      } else {
-        throw new Error('Form submission failed')
-      }
-    } catch {
-      // Fallback: open WhatsApp directly
-      const waMsg = encodeURIComponent(
-        `Hi Manav! I'm interested in your lead generation services.\n\nName: ${form.name}\nPhone: ${form.phone}\nBusiness: ${form.businessType}\nCity: ${form.city}\nBudget: ${form.budget}`
-      )
-      window.open(`https://wa.me/919999692435?text=${waMsg}`, '_blank')
-      setStatus('success')
-    }
+  // WhatsApp Redirect
+  const waMsg = encodeURIComponent(
+    `🔥 New Lead Inquiry!
+
+Name: ${form.name}
+Phone: ${form.phone}
+Business: ${form.businessType}
+City: ${form.city}
+Budget: ${form.budget}
+
+Message: ${form.message || 'No message'}`
+  )
+
+  window.open(`https://wa.me/919999692435?text=${waMsg}`, '_blank')
+
+  setStatus('success')
+
+  setForm({
+    name: '',
+    phone: '',
+    businessType: '',
+    city: '',
+    budget: '',
+    message: ''
+  })
+
+} catch (error) {
+  console.error(error)
+  setStatus('error')
+}
+  }
   }
 
   const inp = (field: string) => ({
