@@ -40,8 +40,8 @@ export default function Contact() {
 
 try {
   await emailjs.send(
-    'YOUR_SERVICE_ID',
-    'YOUR_TEMPLATE_ID',
+    'service_f6tq51w',
+    'template_llx8u3i',
     {
       full_name: form.name,
       phone: form.phone,
@@ -51,7 +51,7 @@ try {
       message: form.message,
       time: new Date().toLocaleString(),
     },
-    'YOUR_PUBLIC_KEY'
+    'Rfuc7It4yV4DNoLoZ'
   )
 
   // WhatsApp Redirect
